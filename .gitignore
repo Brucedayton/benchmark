@@ -1,0 +1,27 @@
+.DS_Store
+**/__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.venv/
+node_modules/
+logs/
+output/
+outputs/
+results/
+cache/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+*.egg-info/
+
+# Benchmark data and generated artifacts
+.qoder/
+da-code-main/da_code/source/
+da-code-main/da_code/gold/
+data-explorer-launchable-main/sample_data/
+data-explorer-launchable-main/dabstep_agent/traces/
+data-explorer-launchable-main/src/data_explorer_agent.egg-info/
+DS-Star-main/runs/
+DS-Star-main/data/
+DS-Star-main/logs/

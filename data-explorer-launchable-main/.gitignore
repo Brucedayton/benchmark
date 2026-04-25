@@ -1,0 +1,20 @@
+.venv/
+__pycache__/
+.env
+secrets.env
+.DS_Store
+.ipynb_checkpoints/
+
+# Local experiment outputs
+dev
+exp
+standalone*
+data
+workspace
+solutions
+cufile.log
+traces*.jsonl
+dabstep_agent/traces/
+dabstep_agent/agent_sdk/example/
+dabstep_agent/agent_sdk_distill_results/
+src/data_explorer_agent.egg-info/
