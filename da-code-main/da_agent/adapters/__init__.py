@@ -9,4 +9,7 @@ def build_agent_adapter(args):
     if backend == "dsstar":
         from .dsstar import DSStarAdapter
         return DSStarAdapter(args)
+    if backend == "data_explorer":
+        from .data_explorer import DataExplorerAdapter
+        return DataExplorerAdapter(args)
     raise ValueError(f"Unsupported agent backend: {backend}")

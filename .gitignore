@@ -4,11 +4,14 @@
 *.pyo
 *.pyd
 .venv/
+.venv*/
 node_modules/
 logs/
 output/
 outputs/
 results/
+output_*/
+results_*/
 cache/
 .pytest_cache/
 .mypy_cache/
@@ -19,6 +22,9 @@ cache/
 .qoder/
 da-code-main/da_code/source/
 da-code-main/da_code/gold/
+da-code-main/eval_smoke.jsonl
+da-code-main/output_smoke/
+da-code-main/results_smoke/
 data-explorer-launchable-main/sample_data/
 data-explorer-launchable-main/dabstep_agent/traces/
 data-explorer-launchable-main/src/data_explorer_agent.egg-info/

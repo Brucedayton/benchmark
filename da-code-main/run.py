@@ -72,8 +72,8 @@ def config() -> argparse.Namespace:
         "--agent_backend",
         type=str,
         default="prompt",
-        choices=["prompt", "dsstar"],
-        help="Which agent backend to use. prompt=original DA-Code, dsstar=DS-Star adapter.",
+        choices=["prompt", "dsstar", "data_explorer"],
+        help="Which agent backend to use. prompt=original DA-Code, dsstar=DS-Star adapter, data_explorer=Data Explorer adapter.",
     )
     parser.add_argument(
         "--dsstar_root",
@@ -104,6 +104,36 @@ def config() -> argparse.Namespace:
         type=int,
         default=120,
         help="execution_timeout (seconds) for DS-Star code execution.",
+    )
+    parser.add_argument(
+        "--data_explorer_root",
+        type=str,
+        default="../data-explorer-launchable-main",
+        help="Path to data-explorer-launchable project root when --agent_backend data_explorer.",
+    )
+    parser.add_argument(
+        "--data_explorer_python",
+        type=str,
+        default="",
+        help="Python interpreter used to run Data Explorer. Defaults to current interpreter.",
+    )
+    parser.add_argument(
+        "--data_explorer_model",
+        type=str,
+        default="",
+        help="Optional model_name override for Data Explorer's NAT config.",
+    )
+    parser.add_argument(
+        "--data_explorer_timeout",
+        type=int,
+        default=120,
+        help="Python executor timeout (seconds) for Data Explorer.",
+    )
+    parser.add_argument(
+        "--data_explorer_max_iterations",
+        type=int,
+        default=20,
+        help="Approximate max agent iterations used to size the Data Explorer subprocess timeout.",
     )
     args = parser.parse_args()
 

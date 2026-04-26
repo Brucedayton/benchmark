@@ -154,7 +154,7 @@ class DSStarAdapter(AgentAdapter):
             self.python_bin,
             "dsstar.py",
             "--config",
-            str(config_path),
+            str(config_path.resolve()),
             "--query",
             task_config["instruction"],
             "--data-files",

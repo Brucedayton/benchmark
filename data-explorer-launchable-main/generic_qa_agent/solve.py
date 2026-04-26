@@ -154,7 +154,8 @@ async def main(args):
     question = args.question
     print(f"Question: {question}\n")
 
-    async with load_workflow(CONFIG) as workflow:
+    config_file = os.path.abspath(args.config_file)
+    async with load_workflow(config_file) as workflow:
         try:
             raw_answer = await solve_question(workflow, question, data_dir, file_summary)
             answer = extract_answer(raw_answer)
@@ -165,8 +166,9 @@ async def main(args):
         # Save the generated code to solution.py
         try:
             await executor_tools["save_generated_code"]("solution")
-            src = os.path.join(DIR, "workspace", "tasksolution.py")
-            dst = os.path.join(DIR, "solution.py")
+            workspace_dir = os.path.abspath(args.workspace_dir)
+            src = os.path.join(workspace_dir, "tasksolution.py")
+            dst = os.path.join(workspace_dir, "solution.py")
             if os.path.exists(src):
                 os.rename(src, dst)
                 print(f"Solution code saved to: {dst}")
@@ -184,6 +186,10 @@ if __name__ == "__main__":
                         help="Path to the folder containing data files")
     parser.add_argument("--question", required=True,
                         help="The question to answer about the data")
+    parser.add_argument("--config-file", default=CONFIG,
+                        help="Path to the NAT config file")
+    parser.add_argument("--workspace-dir", default=os.path.join(DIR, "workspace"),
+                        help="Directory where generated code should be saved")
     args = parser.parse_args()
 
     asyncio.run(main(args))

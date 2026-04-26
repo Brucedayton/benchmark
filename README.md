@@ -19,12 +19,13 @@ benchmark/
 └── data-explorer-launchable-main/
 ```
 
-## DA-Code <-> DS-STAR Adapter
+## DA-Code Adapters
 
-The main integration in this repo is the adapter layer that lets `da-code-main` run tasks with either:
+The main integration in this repo is the adapter layer that lets `da-code-main` run tasks with:
 
 - the original DA-Code prompt agent
 - the DS-STAR backend
+- the Data Explorer backend
 
 The adapter entrypoint is:
 
@@ -38,6 +39,7 @@ Concrete backends:
 
 - `da-code-main/da_agent/adapters/prompt_agent.py`
 - `da-code-main/da_agent/adapters/dsstar.py`
+- `da-code-main/da_agent/adapters/data_explorer.py`
 
 ### What the DS-STAR adapter does
 
@@ -62,6 +64,21 @@ The synced version of `DS-Star-main/dsstar.py` includes two practical fixes for 
 
 - `prompt.yaml` is loaded relative to the script location instead of the shell working directory.
 - generated code now runs with `cwd=exec_env`, so relative output files like `result.csv` or `result.png` are created inside the task run area instead of the DS-STAR repo root.
+
+### What the Data Explorer adapter does
+
+`DataExplorerAdapter` runs `data-explorer-launchable-main/generic_qa_agent/solve.py` as a subprocess, then converts its output into the same DA-Code result layout.
+
+Compatibility logic included in the current version:
+
+1. It creates a per-task NAT config under the DA-Code task output directory.
+2. It sets the Data Explorer Python executor workspace to that task output directory.
+3. It launches the generic QA solver with the DA-Code task source directory and instruction.
+4. It extracts the final `Answer:` line from stdout as the DA-Code result text.
+5. It records files created or changed in the task output directory, so file tasks can be evaluated.
+6. It runs DA-Code `post_process` hooks when needed, including plot metadata extraction.
+7. It writes debug metadata to:
+   `output/<experiment>/<task_id>/dabench/data_explorer_debug.json`
 
 ## Setup
 
@@ -101,7 +118,19 @@ export GEMINI_API_KEY=your_gemini_api_key
 export OPENAI_API_KEY=your_openai_api_key
 ```
 
-### 3. Benchmark data
+### 3. Data Explorer
+
+From `data-explorer-launchable-main/`:
+
+```bash
+uv sync
+```
+
+Data Explorer uses NVIDIA NAT and LiteLLM through its `generic_qa_agent/config.yml`. Configure the model credentials required by the selected model. For the default config, make sure the provider key for `claude-haiku-4-5-20251001` is available in the environment.
+
+You can override the model from DA-Code with `--data_explorer_model`.
+
+### 4. Benchmark data
 
 This repository does not include large benchmark datasets.
 
@@ -146,12 +175,33 @@ Useful DS-STAR adapter flags:
 - `--dsstar_max_rounds`: refinement rounds for DS-STAR
 - `--dsstar_execution_timeout`: per-code execution timeout in seconds
 
+### Run DA-Code with the Data Explorer backend
+
+From `da-code-main/`:
+
+```bash
+python run.py \
+  --agent_backend data_explorer \
+  --data_explorer_root ../data-explorer-launchable-main \
+  --data_explorer_model claude-haiku-4-5-20251001 \
+  --task_config da_code/configs/task/visual.jsonl \
+  --output_dir output
+```
+
+Useful Data Explorer adapter flags:
+
+- `--data_explorer_root`: path to the data-explorer-launchable project
+- `--data_explorer_python`: Python interpreter used to launch Data Explorer
+- `--data_explorer_model`: optional NAT model_name override
+- `--data_explorer_timeout`: Python executor timeout in seconds
+- `--data_explorer_max_iterations`: approximate agent iteration budget
+
 ### Run a single DA-Code task
 
 ```bash
 python run.py \
-  --agent_backend dsstar \
-  --dsstar_root ../DS-Star-main \
+  --agent_backend data_explorer \
+  --data_explorer_root ../data-explorer-launchable-main \
   --task_config da_code/configs/task/all.jsonl \
   --example_name plot-bar-006 \
   --output_dir output
@@ -161,8 +211,8 @@ python run.py \
 
 ```bash
 python run.py \
-  --agent_backend dsstar \
-  --dsstar_root ../DS-Star-main \
+  --agent_backend data_explorer \
+  --data_explorer_root ../data-explorer-launchable-main \
   --task_config da_code/configs/task/all.jsonl \
   --retry_failed \
   --output_dir output
@@ -210,10 +260,13 @@ da-code-main/output/<experiment_id>/<task_id>/
 ├── dabench/
 │   ├── result.json
 │   ├── dsstar_debug.json
+│   ├── data_explorer_debug.json
 │   ├── plot.json           # plot tasks only
 │   └── result.npy          # plot tasks only
 ├── dsstar_config.yaml
-└── dsstar_runs/
+├── dsstar_runs/
+├── data_explorer_config.yml
+└── data_explorer_workspace/
 ```
 
 This layout is what `da-code-main/evaluate.py` reads.
@@ -221,7 +274,8 @@ This layout is what `da-code-main/evaluate.py` reads.
 ## Notes
 
 - The repository excludes large benchmark datasets and generated outputs to keep git history small.
-- If evaluation fails on file-based tasks, first inspect:
+- If DS-STAR evaluation fails on file-based tasks, first inspect:
   `output/<experiment_id>/<task_id>/dabench/dsstar_debug.json`
+- If Data Explorer evaluation fails on file-based tasks, first inspect:
+  `output/<experiment_id>/<task_id>/dabench/data_explorer_debug.json`
 - Plot tasks rely on DA-Code post-processing, not just the image file itself.
-
